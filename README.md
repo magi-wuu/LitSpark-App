@@ -1,67 +1,42 @@
 <p align="center">
-  <img src="images/litspark.png" width="360" alt="LitSpark logo and language-learning mascot" />
-</p>
+  <img src="images/litspark.png" width="240" alt="LitSpark logo and language-learning mascot" />
+</p>LitSpark
+LitSpark is a mobile app for English learners who want to practice everyday conversations. Learners can work through a guided scenario, try a response in text chat, or speak aloud and hear an AI-generated reply.
 
-# LitSpark 📚
+React Native · TypeScript · Expo · Expo Router · NativeWind · AsyncStorage
+What learners can do
+- Practice speaking. Record a message, review the transcript, and listen to the reply. Text chat offers another way to practice without a microphone.
+  <p align="center">
+    <img src="images/speaking.png" width="260" alt="AI conversation screen with microphone and playback controls" />
+  </p>
+- Work through 12 conversation modules. Practice situations such as asking for help or ordering food through multiple-choice, sentence-building, and correction exercises with explanations.
+  <p align="center">
+    <img src="images/situational-english.png" width="620" alt="Everyday English practice sets and a small-talk question with an explanation" />
+  </p>
+- Check reading comprehension. Choose from four short stories by difficulty and estimated reading time, then take a quiz on what happened.
+  <p align="center">
+    <img src="images/reading.png" width="520" alt="Reading passage and comprehension quiz displayed on iPad" />
+  </p>
+- Track progress. See speaking time, level, and experience points across sessions on the same device.
+How a voice conversation works
+The [conversation screen](app/conversation.tsx) coordinates three requests for each spoken exchange.
+1. The app requests microphone access, records audio with Expo AV, and sends the recording to /api/transcribe.
+2. It displays the transcript and sends the text and selected conversation mode to /api/chat for a reply.
+3. It sends the reply to /api/tts and plays the returned audio.
+[Text chat](app/chat.tsx) uses the same chat endpoint and skips both audio requests.
+Code tour
+Area	Implementation
+Guided practice	[Typed lesson data](app/data/modules.ts) defines scenarios, answers, and explanations. A [shared practice screen](app/esl/modules/%5Bid%5D/practice.tsx) loads the selected module by ID.
+Reading	The [reading screen](app/readingMod.tsx) connects the [story library](app/data/stories.ts) to separate [reader](app/components/StoryReader.tsx) and [quiz](app/components/QuizView.tsx) components.
+Progress	[ProgressContext](contexts/ProgressContext.tsx) shares progress across screens, calculates level thresholds from speaking time, and saves the results locally with AsyncStorage.
+Run locally
+Install Node.js and npm. For a native build, set up Xcode on macOS for iOS or Android Studio and an Android emulator for Android.
+git clone https://github.com/magi-wuu/LitSpark_App.git
+cd LitSpark_App
+npm ci
+npm run ios
+For Android, use npm run android in the last step.
 
-A language-learning app I independently built and published on the App Store for **LitSpark**, a youth nonprofit organization.
+Quick walkthrough — Open Conversation Basics and choose Small Talk to try a guided exercise. Then open Reading Practice and select The Morning Coffee to try the reader and quiz.
 
-LitSpark helps English learners build confidence through spoken AI conversations, reading exercises, and practical English for everyday situations.
-
-**[Download on the App Store](https://apps.apple.com/ca/app/litspark/id6757113920)** · [About LitSpark](https://litspark.ca/)
-
-## Features
-
-### Conversational AI 🎙️
-
-Practice speaking aloud with an AI conversation partner in a low-pressure environment. Learners can rehearse conversations and build confidence for real-life interactions.
-
-<p align="center">
-  <img src="images/speaking.png" width="280" alt="Speaking practice with LitSpark's AI conversation partner, microphone controls, and speech playback" />
-</p>
-
-### Situational English practice 💬
-
-Learn useful phrases for everyday interactions, including small talk and asking for help. Scenario-based questions and explanations help learners understand what to say and why.
-
-<p align="center">
-  <img src="images/situational-english.png" width="620" alt="Situational English practice sets and a small-talk question with explanatory feedback" />
-</p>
-
-### Reading exercises 📖
-
-Explore reading passages and test comprehension with quizzes. Gamified learning and encouraging feedback make reading practice more engaging.
-
-<p align="center">
-  <img src="images/reading.png" width="520" alt="LitSpark reading passage and multiple-choice comprehension quiz on iPad" />
-</p>
-
-## My Role
-
-I independently built the app and published it on the App Store. My work spans the mobile implementation, integration of the learning activities, and preparation for release.
-
-## Built With
-
-- **React Native** and **Expo** for mobile development
-- **TypeScript** for application code
-- **Expo Router** for navigation
-- **NativeWind** for styling
-
-Related repository: [LitSpark backend](https://github.com/magi-wuu/LSAPP_backend).
-
-## Running Locally
-
-Install Node.js and npm, then run:
-
-```bash
-git clone https://github.com/magi-wuu/LitSpark-App.git
-cd LitSpark-App
-npm install
-npx expo start
-```
-
-Follow the Expo terminal instructions to open the app on a compatible device or simulator. Backend-dependent features also require the corresponding backend configuration; these commands start the frontend development server.
-
-## About LitSpark
-
-Built for [LitSpark](https://litspark.ca/), a youth nonprofit organization.
+Backend dependency — This repository contains the mobile client. Lessons and stories are bundled with the app. Chat and voice practice require internet access and the separately hosted API at lsapp-backend.vercel.app. Voice practice sends recordings to that service for transcription. To use another compatible deployment, update API_BASE in both chat screens.
